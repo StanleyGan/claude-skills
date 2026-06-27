@@ -1,39 +1,35 @@
 # Claude Skills
 
-A collection of reusable Claude Code skills for setting up and improving projects.
+Reusable skills for Claude Code that set up and improve projects with battle-tested defaults.
 
 ## Available Skills
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| [Python MLOps Setup](skills/python-mlops-setup.md) | `/python-mlops-setup` | Production-ready Python project: src layout, ruff, pytest, CI/CD, Docker, and optionally LLM/RAG tooling |
+| [Python MLOps Setup](skills/python-mlops-setup/SKILL.md) | `/python-mlops-setup` | Production-ready Python project: src layout, ruff, pytest, CI/CD, Docker, and optionally LLM/RAG tooling (evals, Langfuse) |
 
-## Installation
+## Quick Start
 
-In any project, run inside Claude Code:
+Run this inside Claude Code in any project:
 
 ```
 /install-skill github.com/StanleyGan/claude-skills
 ```
 
-You'll be prompted to select which skill to install.
+Select the skill you want to install. Then invoke it with the command listed above.
 
-## Adding New Skills
+## Creating a Skill
 
-1. Create a new `.md` file in `skills/`
-2. Add frontmatter with `name`, `description`, and `command`
-3. Push to the repo
-
-Example frontmatter:
+1. Create a directory under `skills/` (e.g. `skills/my-skill/`)
+2. Add a `SKILL.md` with frontmatter:
 
 ```yaml
 ---
-name: my-new-skill
+name: my-skill
 description: What this skill does
 command: my-command
 ---
 ```
 
-## Iterating
-
-Edit any skill file and push. Next time you use the skill in a project, it pulls the latest version.
+3. Write the skill instructions below the frontmatter
+4. Push — the next invocation pulls the latest version automatically
