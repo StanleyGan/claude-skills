@@ -1,7 +1,7 @@
 {
   "name": "llm-ops",
-  "version": "0.2.0",
-  "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing and prompt management",
+  "version": "0.3.0",
+  "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing, prompt management, guardrails and RAG",
   "author": {
     "name": "Stan G"
   },

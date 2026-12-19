@@ -1,0 +1,30 @@
+{
+  "skill_name": "llm-guardrails",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have a support chatbot that answers from our help-centre articles. Add guardrails before we launch it publicly.",
+      "expected_output": "Input checks, untrusted-content wrapping, validated output, link checks, rate limits and adversarial eval cases, with tests.",
+      "files": [],
+      "expectations": [
+        "Limits input size and strips hidden characters",
+        "Labels retrieved articles as data and tells the model not to follow instructions in them",
+        "Validates model output against a schema and handles refusals",
+        "Adds per-user rate or cost limits",
+        "Adds adversarial cases to the evals",
+        "Works for both OpenAI and Anthropic"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our agent can send emails for users. Someone showed it can be tricked by a web page into emailing data out. What do we change?",
+      "expected_output": "Containment: confirmation for sending, least-privilege tools, untrusted-content labelling, link and recipient checks, plus an eval case.",
+      "files": [],
+      "expectations": [
+        "Requires explicit user confirmation before sending",
+        "Treats fetched web content as untrusted data",
+        "Says injection can be contained but not fully prevented"
+      ]
+    }
+  ]
+}

@@ -47,4 +47,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/healthz', timeout=2)"
 
 # Replace with the app's server; exec keeps signals reaching the process
-CMD ["sh", "-c", "exec uvicorn my_package.main:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "exec uvicorn my_package.main:app --host 0.0.0.0 --port ${PORT} --no-access-log"]

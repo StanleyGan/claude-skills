@@ -1,4 +1,4 @@
-# stan-dev-skills
+# dev-essential-skills
 
 A Claude Code plugin marketplace of software engineering skills that have earned their place in real projects: project setup, delivery, LLM ops and production readiness.
 
@@ -13,14 +13,14 @@ In Claude Code, add the marketplace once:
 Then install the plugins a project needs:
 
 ```
-/plugin install python-foundations@stan-dev-skills
-/plugin install delivery@stan-dev-skills
-/plugin install llm-ops@stan-dev-skills
+/plugin install python-foundations@dev-essential-skills
+/plugin install delivery@dev-essential-skills
+/plugin install llm-ops@dev-essential-skills
 ```
 
 Other plugins: `web-foundations`, `production-readiness`, `meta`, and the community plugins below.
 
-Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), and Claude also uses them on its own when a task matches their description. Get updates with `/plugin marketplace update stan-dev-skills`.
+Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), and Claude also uses them on its own when a task matches their description. Get updates with `/plugin marketplace update dev-essential-skills`.
 
 ## Plugins
 
@@ -34,15 +34,23 @@ Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), a
 | delivery | [github-actions-ci](plugins/delivery/skills/github-actions-ci/SKILL.md) | Lint, typecheck and test jobs, uv cache, Dependabot | experimental |
 | delivery | [docker-packaging](plugins/delivery/skills/docker-packaging/SKILL.md) | Multi-stage uv image, non-root, Cloud Run ready | draft |
 | delivery | [pr-review-setup](plugins/delivery/skills/pr-review-setup/SKILL.md) | Automatic Claude PR reviews and @claude mentions | draft |
+| delivery | [security-baseline](plugins/delivery/skills/security-baseline/SKILL.md) | Secret, dependency and code scanning; least-privilege CI and cloud; safe app defaults | draft |
+| delivery | [release-and-deploy](plugins/delivery/skills/release-and-deploy/SKILL.md) | Keyless deploys to Cloud Run: image per commit, smoke test before traffic, rollback | draft |
 | production-readiness | [api-service-setup](plugins/production-readiness/skills/api-service-setup/SKILL.md) | FastAPI skeleton: settings, versioned routers, error format, health, tests | draft |
+| production-readiness | [structured-logging](plugins/production-readiness/skills/structured-logging/SKILL.md) | JSON logs for Cloud Logging with trace links and Error Reporting stack traces | draft |
+| production-readiness | [service-observability](plugins/production-readiness/skills/service-observability/SKILL.md) | OpenTelemetry traces to Cloud Trace, uptime checks, alerts and SLOs | draft |
 | llm-ops | [llm-evals](plugins/llm-ops/skills/llm-evals/SKILL.md) | Eval dataset, retrieval and LLM-judge metrics, scheduled runs | draft |
 | llm-ops | [langfuse-tracing](plugins/llm-ops/skills/langfuse-tracing/SKILL.md) | Langfuse v5 tracing for OpenAI and Anthropic, user feedback | draft |
 | llm-ops | [prompt-management](plugins/llm-ops/skills/prompt-management/SKILL.md) | Versioned prompts in Langfuse with local fallbacks and eval-gated promotion | draft |
+| llm-ops | [llm-guardrails](plugins/llm-ops/skills/llm-guardrails/SKILL.md) | Input limits, PII redaction, injection containment, validated output, adversarial evals | draft |
+| llm-ops | [rag-pipeline](plugins/llm-ops/skills/rag-pipeline/SKILL.md) | Chunking, Voyage or OpenAI embeddings, pgvector, cited answers, retrieval evals | draft |
 | meta | [capture-learnings](plugins/meta/skills/capture-learnings/SKILL.md) | Turn each project's lessons into skill updates; log usage | draft |
 
 Each skill ships its config files in `templates/` and test prompts in `evals/evals.json`. Status labels and the bar for "proven" are in [docs/STANDARDS.md](docs/STANDARDS.md); usage evidence goes in [docs/USAGE.md](docs/USAGE.md).
 
-**Upgrading from 0.1:** `python-mlops-setup` was split into the skills above. Run `/plugin marketplace update stan-dev-skills`, then install `delivery` and `llm-ops` alongside `python-foundations` to keep the same coverage.
+**Renamed from `stan-dev-skills`:** if you added the marketplace under its old name, run `/plugin marketplace remove stan-dev-skills`, then `/plugin marketplace add StanleyGan/claude-skills` and reinstall your plugins with `@dev-essential-skills`.
+
+**Upgrading from 0.1:** `python-mlops-setup` was split into the skills above. Run `/plugin marketplace update dev-essential-skills`, then install `delivery` and `llm-ops` alongside `python-foundations` to keep the same coverage.
 
 ### Community plugins
 

@@ -1,0 +1,30 @@
+{
+  "skill_name": "rag-pipeline",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a Q&A feature that answers from our Markdown help docs, deployed on Cloud Run with Cloud SQL.",
+      "expected_output": "Chunking, embeddings, pgvector store with HNSW index, ingest script, answers with citations and abstention, offline tests and eval wiring.",
+      "files": [],
+      "expectations": [
+        "Stores vectors in Postgres with pgvector and an index",
+        "Ingestion is idempotent and runs outside app startup",
+        "Answers cite their sources and abstain when nothing relevant is retrieved",
+        "Uses separate document and query embedding input types",
+        "Tests run offline with fake embeddings",
+        "Connects the pipeline to the eval runner"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our RAG bot often answers with the wrong document. How do we improve it?",
+      "expected_output": "Measure first with retrieval evals, then data cleanup, chunking, thresholds, hybrid search and reranking, one change at a time.",
+      "files": [],
+      "expectations": [
+        "Starts by measuring retrieval with an eval set",
+        "Suggests data and chunking fixes before model changes",
+        "Mentions hybrid search or reranking as later steps"
+      ]
+    }
+  ]
+}

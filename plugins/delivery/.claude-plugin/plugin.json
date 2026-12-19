@@ -1,7 +1,7 @@
 {
   "name": "delivery",
-  "version": "0.2.0",
-  "description": "Ship code safely: GitHub Actions CI, Docker packaging for Cloud Run, and automatic Claude PR reviews",
+  "version": "0.3.0",
+  "description": "Ship code safely: GitHub Actions CI, Docker packaging, keyless deploys to Cloud Run, a security baseline, and automatic Claude PR reviews",
   "author": {
     "name": "Stan G"
   },

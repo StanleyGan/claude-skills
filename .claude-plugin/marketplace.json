@@ -1,5 +1,5 @@
 {
-  "name": "stan-dev-skills",
+  "name": "dev-essential-skills",
   "description": "Battle-tested software engineering skills: project setup, delivery, LLM ops and production readiness",
   "owner": {
     "name": "Stan G"
@@ -13,12 +13,12 @@
     {
       "name": "delivery",
       "source": "./plugins/delivery",
-      "description": "Ship code safely: GitHub Actions CI, Docker packaging for Cloud Run, and automatic Claude PR reviews"
+      "description": "Ship code safely: GitHub Actions CI, Docker packaging, keyless deploys to Cloud Run, a security baseline, and automatic Claude PR reviews"
     },
     {
       "name": "llm-ops",
       "source": "./plugins/llm-ops",
-      "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing and prompt management"
+      "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing, prompt management, guardrails and RAG"
     },
     {
       "name": "web-foundations",
@@ -28,7 +28,7 @@
     {
       "name": "production-readiness",
       "source": "./plugins/production-readiness",
-      "description": "Production service foundations: FastAPI service skeleton, and (coming) structured logging and observability on Google Cloud"
+      "description": "Production service foundations: FastAPI service skeleton, structured logging and OpenTelemetry observability on Google Cloud"
     },
     {
       "name": "meta",
