@@ -1,0 +1,9 @@
+{
+  "name": "production-readiness",
+  "version": "0.1.0",
+  "description": "Production service foundations: FastAPI service skeleton, and (coming) structured logging and observability on Google Cloud",
+  "author": {
+    "name": "Stan G"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}

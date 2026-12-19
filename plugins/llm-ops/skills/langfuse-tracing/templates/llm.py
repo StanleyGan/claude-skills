@@ -32,9 +32,18 @@ def _anthropic() -> Any:
     return Anthropic()
 
 
-def complete(prompt: str, *, system: str = "", temperature: float | None = None, model: str | None = None) -> str:
+def complete(
+    prompt: str,
+    *,
+    system: str = "",
+    temperature: float | None = None,
+    model: str | None = None,
+    langfuse_prompt: Any = None,
+) -> str:
     """Send one prompt and return the text reply.
 
+    langfuse_prompt is the prompt object from Langfuse's get_prompt (see llm-ops:prompt-management);
+    when set, the generation is linked to that prompt version.
     temperature applies to OpenAI only: current Claude models reject sampling parameters,
     so the Anthropic path ignores it (steer Claude with the prompt and output_config instead).
     """
@@ -42,24 +51,26 @@ def complete(prompt: str, *, system: str = "", temperature: float | None = None,
     if not model:
         raise ValueError("Set LLM_MODEL or pass model=")
     if PROVIDER == "openai":
-        return _complete_openai(prompt, system, temperature, model)
+        return _complete_openai(prompt, system, temperature, model, langfuse_prompt)
     if PROVIDER == "anthropic":
-        return _complete_anthropic(prompt, system, temperature, model)
+        return _complete_anthropic(prompt, system, temperature, model, langfuse_prompt)
     raise ValueError(f"Unknown LLM_PROVIDER {PROVIDER!r}; use 'openai' or 'anthropic'")
 
 
-def _complete_openai(prompt: str, system: str, temperature: float | None, model: str) -> str:
+def _complete_openai(prompt: str, system: str, temperature: float | None, model: str, langfuse_prompt: Any) -> str:
     messages = [{"role": "system", "content": system}] if system else []
     messages.append({"role": "user", "content": prompt})
     kwargs: dict[str, Any] = {"model": model, "messages": messages, "max_completion_tokens": MAX_TOKENS}
     if temperature is not None:
         kwargs["temperature"] = temperature
+    if langfuse_prompt is not None:
+        kwargs["langfuse_prompt"] = langfuse_prompt  # read by the langfuse.openai wrapper, not sent to OpenAI
     response = _openai().chat.completions.create(**kwargs)
     return response.choices[0].message.content or ""
 
 
 @observe(as_type="generation", name="anthropic-messages")
-def _complete_anthropic(prompt: str, system: str, temperature: float | None, model: str) -> str:
+def _complete_anthropic(prompt: str, system: str, temperature: float | None, model: str, langfuse_prompt: Any) -> str:
     kwargs: dict[str, Any] = {
         "model": model,
         "max_tokens": MAX_TOKENS,
@@ -72,6 +83,7 @@ def _complete_anthropic(prompt: str, system: str, temperature: float | None, mod
         model=model,
         model_parameters={"max_tokens": MAX_TOKENS},
         usage_details={"input": response.usage.input_tokens, "output": response.usage.output_tokens},
+        prompt=langfuse_prompt,
     )
     if response.stop_reason == "refusal":
         raise RuntimeError(f"Model declined the request: {response.stop_details}")

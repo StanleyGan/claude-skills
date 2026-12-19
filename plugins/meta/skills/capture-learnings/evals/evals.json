@@ -1,0 +1,18 @@
+{
+  "skill_name": "capture-learnings",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We just finished the invoice project. Capture what we learned for my skills library.",
+      "expected_output": "Findings table with evidence, usage logged, PR to claude-skills for accepted changes.",
+      "files": [],
+      "expectations": [
+        "Gathers evidence from the conversation and git history",
+        "Maps findings to existing skills before proposing new ones",
+        "Adds usage rows to docs/USAGE.md",
+        "Asks which changes to apply before editing",
+        "Adds an eval prompt for each fixed problem"
+      ]
+    }
+  ]
+}

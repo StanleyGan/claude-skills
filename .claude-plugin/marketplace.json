@@ -13,12 +13,95 @@
     {
       "name": "delivery",
       "source": "./plugins/delivery",
-      "description": "Ship code safely: GitHub Actions CI and Docker packaging for Cloud Run"
+      "description": "Ship code safely: GitHub Actions CI, Docker packaging for Cloud Run, and automatic Claude PR reviews"
     },
     {
       "name": "llm-ops",
       "source": "./plugins/llm-ops",
-      "description": "Provider-neutral LLM evals and Langfuse tracing for OpenAI and Anthropic apps"
+      "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing and prompt management"
+    },
+    {
+      "name": "web-foundations",
+      "source": "./plugins/web-foundations",
+      "description": "TypeScript and React foundations: pnpm, strict TypeScript, oxlint, Prettier, Vitest, Testing Library and Playwright"
+    },
+    {
+      "name": "production-readiness",
+      "source": "./plugins/production-readiness",
+      "description": "Production service foundations: FastAPI service skeleton, and (coming) structured logging and observability on Google Cloud"
+    },
+    {
+      "name": "meta",
+      "source": "./plugins/meta",
+      "description": "Keep the skills library improving from real use: capture what each project taught and turn it into skill updates"
+    },
+    {
+      "name": "skill-creator",
+      "source": {
+        "source": "git-subdir",
+        "url": "anthropics/claude-plugins-official",
+        "path": "plugins/skill-creator",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
+      },
+      "description": "[community, trial] Anthropic: write skills and run their evals with and without the skill"
+    },
+    {
+      "name": "frontend-design",
+      "source": {
+        "source": "git-subdir",
+        "url": "anthropics/claude-plugins-official",
+        "path": "plugins/frontend-design",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
+      },
+      "description": "[community, trial] Anthropic: deliberate, high-quality UI design for front-end work"
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      },
+      "description": "[community, trial] Plan-first workflow, TDD and systematic debugging"
+    },
+    {
+      "name": "agent-skills",
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/agent-skills",
+        "sha": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      },
+      "description": "[community, trial] Lifecycle commands: spec, plan, build, test, review, ship"
+    },
+    {
+      "name": "static-analysis",
+      "source": {
+        "source": "git-subdir",
+        "url": "trailofbits/skills",
+        "path": "plugins/static-analysis",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      "description": "[community, trial] Trail of Bits: CodeQL and Semgrep security scans"
+    },
+    {
+      "name": "insecure-defaults",
+      "source": {
+        "source": "git-subdir",
+        "url": "trailofbits/skills",
+        "path": "plugins/insecure-defaults",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      "description": "[community, trial] Trail of Bits: find hardcoded credentials and unsafe default configuration"
+    },
+    {
+      "name": "supply-chain-risk-auditor",
+      "source": {
+        "source": "git-subdir",
+        "url": "trailofbits/skills",
+        "path": "plugins/supply-chain-risk-auditor",
+        "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5"
+      },
+      "description": "[community, trial] Trail of Bits: audit npm, PyPI and Go dependencies for supply-chain risk"
     }
   ]
 }

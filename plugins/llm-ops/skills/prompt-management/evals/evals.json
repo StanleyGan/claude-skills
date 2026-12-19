@@ -1,0 +1,26 @@
+{
+  "skill_name": "prompt-management",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our prompts are hardcoded strings all over the code. Move them to Langfuse.",
+      "expected_output": "prompts.py with defaults and get_prompt, sync script, generations linked to versions.",
+      "files": [],
+      "expectations": [
+        "Moves prompts into one module with repository defaults",
+        "Serves the labelled Langfuse version with a fallback when Langfuse is unavailable",
+        "Links generations to the prompt version",
+        "Describes staging to production promotion gated by evals"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Production answers got worse after a prompt edit an hour ago.",
+      "expected_output": "Rolls back by moving the production label to the previous version.",
+      "files": [],
+      "expectations": [
+        "Recommends moving the production label back rather than a code deploy"
+      ]
+    }
+  ]
+}
