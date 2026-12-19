@@ -1,0 +1,14 @@
+{
+  "name": "stan-dev-skills",
+  "description": "Battle-tested software engineering skills: project setup, delivery, LLM ops and production readiness",
+  "owner": {
+    "name": "Stanley Gan"
+  },
+  "plugins": [
+    {
+      "name": "python-foundations",
+      "source": "./plugins/python-foundations",
+      "description": "Python project setup: src layout, uv, ruff, pytest, CI, Docker, and LLM/RAG evals and tracing"
+    }
+  ]
+}

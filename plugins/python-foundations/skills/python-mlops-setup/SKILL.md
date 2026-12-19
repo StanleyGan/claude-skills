@@ -1,7 +1,9 @@
 ---
 name: python-mlops-setup
-description: Set up a production-ready Python project with src layout, ruff, pytest, CI/CD, Docker, and optionally LLM/RAG tooling (evals, Langfuse)
-command: python-mlops-setup
+description: Use when starting or auditing a Python project that needs production defaults - src layout, uv, ruff, pytest, GitHub Actions CI, Docker, Makefile - and, for LLM/RAG apps, evals and Langfuse tracing. Scaffolds new projects or reports gaps in existing ones.
+metadata:
+  status: experimental
+  last-verified: "2026-12-19"
 ---
 
 # Python MLOps Setup Skill

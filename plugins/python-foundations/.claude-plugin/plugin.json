@@ -1,0 +1,9 @@
+{
+  "name": "python-foundations",
+  "version": "0.1.0",
+  "description": "Python project setup: src layout, uv, ruff, pytest, CI, Docker, and LLM/RAG evals and tracing",
+  "author": {
+    "name": "Stanley Gan"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}
