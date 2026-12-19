@@ -75,6 +75,9 @@ def check_skill(skill_dir: Path, errors: list[str], warnings: list[str]) -> None
     if lines > MAX_LINES:
         warnings.append(f"{rel}/SKILL.md: {lines} lines (target under {MAX_LINES}; move detail to references/)")
 
+    if not (skill_dir / "evals" / "evals.json").is_file():
+        warnings.append(f"{rel}: no evals/evals.json (needed before status can be proven)")
+
     # Relative links inside the skill must point at files that exist.
     for target in re.findall(r"\]\((?!https?://|#|mailto:)([^)\s]+)\)", text):
         if not (skill_dir / target.split("#")[0]).exists():

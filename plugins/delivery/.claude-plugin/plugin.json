@@ -1,0 +1,9 @@
+{
+  "name": "delivery",
+  "version": "0.1.0",
+  "description": "Ship code safely: GitHub Actions CI, Docker packaging, and (coming) security baseline and Cloud Run deploys",
+  "author": {
+    "name": "Stan G"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}

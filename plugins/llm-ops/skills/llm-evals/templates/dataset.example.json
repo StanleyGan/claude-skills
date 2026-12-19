@@ -1,0 +1,17 @@
+[
+  {
+    "question": "What are the early symptoms?",
+    "ground_truth": "Early symptoms include fatigue, mild fever and joint pain.",
+    "expected_sources": ["symptoms.md", "overview.md"]
+  },
+  {
+    "question": "How long does recovery usually take?",
+    "ground_truth": "Most people recover within two to three weeks.",
+    "expected_sources": ["recovery.md"]
+  },
+  {
+    "question": "What is the capital of France?",
+    "ground_truth": "The assistant should say this is outside the documents it can answer from.",
+    "expected_sources": null
+  }
+]

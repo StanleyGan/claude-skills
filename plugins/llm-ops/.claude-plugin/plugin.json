@@ -1,0 +1,9 @@
+{
+  "name": "llm-ops",
+  "version": "0.1.0",
+  "description": "Run LLM apps like production software: provider-neutral evals, Langfuse tracing and feedback, and (coming) prompt management and guardrails",
+  "author": {
+    "name": "Stan G"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}

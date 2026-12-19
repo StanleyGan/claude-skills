@@ -1,0 +1,41 @@
+{
+  "skill_name": "python-project-setup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up a new Python project called invoice-parser that will have a FastAPI service. Use best practices.",
+      "expected_output": "A src/invoice_parser package with pyproject.toml, config.py, Makefile, .gitignore and .env.example, ready for make ci.",
+      "files": [],
+      "expectations": [
+        "Uses a src/invoice_parser/ layout, not a flat package",
+        "pyproject.toml has a [dependency-groups] dev group and ruff and mypy config",
+        "Creates config.py reading settings from environment variables with defaults",
+        "Creates .env.example and git-ignores .env",
+        "Makefile has install, lint, format, typecheck, test and ci targets",
+        "Checks or states current tool versions rather than copying stale pins"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit this repo's Python setup and tell me what's missing. Don't change anything yet.",
+      "expected_output": "A gap table against the checklist, with proposed changes, and no files modified.",
+      "files": [],
+      "expectations": [
+        "Reports gaps as a list or table with current state and proposed change",
+        "Does not modify or overwrite any file",
+        "Asks which changes to apply"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "My project has requirements.txt and a setup.py. Move it to uv.",
+      "expected_output": "pyproject.toml replaces setup.py with dependencies migrated, uv.lock generated, and existing tool config preserved.",
+      "files": [],
+      "expectations": [
+        "Migrates every dependency from requirements.txt into pyproject.toml",
+        "Generates uv.lock",
+        "Keeps existing tool settings rather than discarding them"
+      ]
+    }
+  ]
+}
