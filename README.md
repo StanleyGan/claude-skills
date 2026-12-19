@@ -20,6 +20,8 @@ Then install the plugins a project needs:
 
 Other plugins: `web-foundations`, `production-readiness`, `meta`, and the community plugins below.
 
+New here? [docs/SKILLS-GUIDE.md](docs/SKILLS-GUIDE.md) explains what installing a plugin does, how to use the skills, which plugins fit which project, and what every skill does in plain words.
+
 Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), and Claude also uses them on its own when a task matches their description. Get updates with `/plugin marketplace update dev-essential-skills`.
 
 ## Plugins
