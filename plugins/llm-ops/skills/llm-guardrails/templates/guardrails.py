@@ -22,6 +22,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, ValidationError
 
 MAX_INPUT_CHARS = 8_000
+_HIDDEN = {"\u200b", "\u2060", "\ufeff", *map(chr, range(0x202A, 0x202F)), *map(chr, range(0x2066, 0x206A))}
 
 
 class GuardrailError(Exception):
@@ -37,8 +38,9 @@ class GuardrailError(Exception):
 def check_input(text: str, *, max_chars: int = MAX_INPUT_CHARS) -> str:
     """Normalise user text and enforce limits before it reaches a prompt."""
     text = unicodedata.normalize("NFKC", text)
-    # Drop control and invisible format characters (zero-width, bidi overrides) used to hide instructions
-    text = "".join(ch for ch in text if ch in "\n\t" or unicodedata.category(ch) not in {"Cc", "Cf"})
+    # Drop control characters and the invisible ones used to hide instructions (zero-width space,
+    # word joiner, BOM, bidi overrides). Joiners U+200C/U+200D stay: Persian, Hindi and emoji need them.
+    text = "".join(ch for ch in text if ch in "\n\t" or (unicodedata.category(ch) != "Cc" and ch not in _HIDDEN))
     text = text.strip()
     if not text:
         raise GuardrailError("input_empty", "Please enter a question.")
@@ -49,7 +51,11 @@ def check_input(text: str, *, max_chars: int = MAX_INPUT_CHARS) -> str:
 
 _PII_PATTERNS = {
     "EMAIL": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
-    "PHONE": re.compile(r"(?<!\w)\+?\d[\d ()-]{7,}\d(?!\w)"),
+    # Phone-like grouping only: (604) 555-0199, 604-555-0199, +44 20 7946 0958. Dates (2026-12-19),
+    # order numbers and amounts don't match; unformatted digit runs aren't caught either.
+    "PHONE": re.compile(
+        r"(?<![\w-])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)[ .-]?|\d{2,4}[ .-])\d{3,4}[ .-]\d{3,4}(?![\w-])"
+    ),
     "CARD": re.compile(r"\b(?:\d[ -]?){13,19}\b"),
 }
 

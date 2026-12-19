@@ -2,7 +2,8 @@
 # One-time Google Cloud setup for deploying one Cloud Run service from GitHub Actions without keys.
 # Run it yourself (it changes your project), after `gcloud auth login`:
 #   PROJECT_ID=my-project GITHUB_REPO=owner/repo SERVICE=my-service bash setup-gcp.sh
-# Safe to re-run: existing resources are reported and skipped.
+# Safe to re-run: existing resources are reported and skipped; any other error stops the script.
+# Needs the GitHub CLI (`gh`) signed in, to look up the repository's numeric IDs.
 set -euo pipefail
 
 : "${PROJECT_ID:?set PROJECT_ID}"
@@ -19,18 +20,30 @@ gcloud config set project "$PROJECT_ID" >/dev/null
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 DEPLOYER_EMAIL="${DEPLOYER}@${PROJECT_ID}.iam.gserviceaccount.com"
 RUNTIME_EMAIL="${RUNTIME}@${PROJECT_ID}.iam.gserviceaccount.com"
-try() { "$@" 2>/dev/null || echo "  (exists or unchanged: $*)" | cut -c1-120; }
+# Create something only if `describe` can't find it; real errors (permissions, typos) still fail.
+ensure() {
+  local what="$1" describe="$2"; shift 2
+  if eval "$describe" >/dev/null 2>&1; then echo "  $what exists"; else "$@"; fi
+}
+
+# Trust the repository by numeric ID, not name: a deleted and re-created repository, or a
+# renamed owner, gets new IDs and can't inherit access.
+REPO_ID=$(gh api "repos/${GITHUB_REPO}" --jq .id)
+OWNER_ID=$(gh api "repos/${GITHUB_REPO}" --jq .owner.id)
 
 echo "Enabling APIs"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com iamcredentials.googleapis.com \
   secretmanager.googleapis.com cloudtrace.googleapis.com telemetry.googleapis.com
 
 echo "Artifact Registry repository"
-try gcloud artifacts repositories create "$REPOSITORY" --repository-format=docker --location="$REGION"
+ensure "Repository $REPOSITORY" "gcloud artifacts repositories describe $REPOSITORY --location=$REGION" \
+  gcloud artifacts repositories create "$REPOSITORY" --repository-format=docker --location="$REGION"
 
 echo "Service accounts: one deploys, one runs the service"
-try gcloud iam service-accounts create "$DEPLOYER" --display-name="Deploys $SERVICE from GitHub Actions"
-try gcloud iam service-accounts create "$RUNTIME" --display-name="Runs $SERVICE"
+ensure "$DEPLOYER_EMAIL" "gcloud iam service-accounts describe $DEPLOYER_EMAIL" \
+  gcloud iam service-accounts create "$DEPLOYER" --display-name="Deploys $SERVICE from GitHub Actions"
+ensure "$RUNTIME_EMAIL" "gcloud iam service-accounts describe $RUNTIME_EMAIL" \
+  gcloud iam service-accounts create "$RUNTIME" --display-name="Runs $SERVICE"
 
 echo "Deployer permissions"
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOYER_EMAIL" \
@@ -46,16 +59,26 @@ for role in roles/cloudtrace.agent roles/logging.logWriter roles/monitoring.metr
     --role="$role" --condition=None >/dev/null
 done
 
-echo "Workload identity federation: only $GITHUB_REPO can use the deployer"
-try gcloud iam workload-identity-pools create "$POOL" --location=global --display-name="GitHub Actions"
-try gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --location=global \
-  --workload-identity-pool="$POOL" --issuer-uri="https://token.actions.githubusercontent.com" \
-  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition="assertion.repository == '${GITHUB_REPO}'"
+echo "Workload identity federation: only workflows on main in $GITHUB_REPO can use the deployer"
+ensure "Pool $POOL" "gcloud iam workload-identity-pools describe $POOL --location=global" \
+  gcloud iam workload-identity-pools create "$POOL" --location=global --display-name="GitHub Actions"
+MAPPING="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.repository=assertion.repository,attribute.ref=assertion.ref"
+CONDITION="assertion.repository_id == '${REPO_ID}' && assertion.repository_owner_id == '${OWNER_ID}' && assertion.ref == 'refs/heads/main'"
+if gcloud iam workload-identity-pools providers describe "$PROVIDER" --location=global \
+  --workload-identity-pool="$POOL" >/dev/null 2>&1; then
+  echo "  Provider $PROVIDER exists; updating its mapping and condition"
+  gcloud iam workload-identity-pools providers update-oidc "$PROVIDER" --location=global \
+    --workload-identity-pool="$POOL" --attribute-mapping="$MAPPING" --attribute-condition="$CONDITION" >/dev/null
+else
+  gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --location=global \
+    --workload-identity-pool="$POOL" --issuer-uri="https://token.actions.githubusercontent.com" \
+    --attribute-mapping="$MAPPING" \
+    --attribute-condition="$CONDITION"
+fi
 POOL_ID="projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL}"
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER_EMAIL" \
   --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/${POOL_ID}/attribute.repository/${GITHUB_REPO}" >/dev/null
+  --member="principalSet://iam.googleapis.com/${POOL_ID}/attribute.repository_id/${REPO_ID}" >/dev/null
 
 echo "Creating the service with a placeholder image (deploys without traffic need an existing service)"
 if ! gcloud run services describe "$SERVICE" --region="$REGION" >/dev/null 2>&1; then

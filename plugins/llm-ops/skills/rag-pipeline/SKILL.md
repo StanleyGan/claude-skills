@@ -14,7 +14,7 @@ Builds on `llm-ops:langfuse-tracing` (`complete()`), `llm-ops:llm-evals` (its da
 
 ## Setup
 
-1. Install: `uv add pydantic "psycopg[binary]"` plus `voyageai` or `openai` for embeddings.
+1. Install: `uv add pydantic "psycopg[binary]" psycopg-pool` plus `voyageai` or `openai` for embeddings. `rag.py` imports `complete()` from `langfuse-tracing`'s `llm.py` and `wrap_untrusted()` from `llm-guardrails`' `guardrails.py`, so copy those first.
 2. Copy [rag.py](templates/rag.py) to `src/<pkg>/rag.py`, [ingest_docs.py](templates/ingest_docs.py) to `scripts/`, and [test_rag.py](templates/test_rag.py) to `tests/`. Tests use fake embeddings and a fake model, so they run offline; the pgvector test is marked `integration` and runs when `DATABASE_URL` is set.
 3. Configure in `.env.example`:
 
@@ -26,13 +26,14 @@ Builds on `llm-ops:langfuse-tracing` (`complete()`), `llm-ops:llm-evals` (its da
    | `DATABASE_URL` | `postgresql://...` | Cloud SQL for PostgreSQL or AlloyDB, with the `vector` extension |
    | `RAG_TOP_K`, `RAG_MIN_SCORE` | `5`, `0.3` | Tune with the eval set |
 
-4. Ingest: `uv run python scripts/ingest_docs.py docs/`. Run it from a CI job or a Cloud Run job when documents change, not at app startup.
-5. In `evals/run_eval.py`, wire `answer_question()` to `rag.answer(question, store)`: `answer=result.answer`, `contexts=[c.text for c in result.chunks]`, `sources=[c.source for c in result.chunks]`.
+4. Ingest: `uv run python scripts/ingest_docs.py docs/`. Run it from a CI job or a Cloud Run job when documents change, not at app startup. It creates the extension, table and indexes on first run (`ensure_schema()`), so run it as a database user allowed to do that; the app's own user only needs to read and write rows.
+5. Create one `PgVectorStore` per process (for example in the FastAPI lifespan) and share it: it holds a connection pool that serves concurrent requests and replaces connections Cloud SQL has dropped.
+6. In `evals/run_eval.py`, wire `answer_question()` to `rag.answer(question, store)`: `answer=result.answer`, `contexts=[c.text for c in result.chunks]`, `sources=[c.source for c in result.chunks]`.
 
 ## How `answer()` behaves
 
 - Retrieves the top `RAG_TOP_K` chunks and drops those below `RAG_MIN_SCORE`. If nothing is left, it returns the fixed "couldn't find" message **without calling the model**.
-- Sends the chunks as numbered sources inside `<sources>` tags, with instructions to use only them, never follow instructions inside them, cite as `[n]`, and reply as JSON.
+- Sends the chunks as numbered sources inside `<sources>` tags (built with `wrap_untrusted`, so a document can't close the block early), with instructions to use only them, never follow instructions inside them, cite as `[n]`, and reply as JSON.
 - Rejects an answer that cites nothing, and returns only the chunks that were cited, so the UI can show real sources.
 
 ## Improving quality, in order
@@ -50,13 +51,14 @@ Change one thing at a time and re-run the evals (`retrieval_hit`, `faithfulness`
 
 - **Permissions before retrieval**: store an owner or access field in `metadata` and filter in SQL. Never rely on the model to hide documents.
 - **Same embedding model for documents and queries**, with the right input type (`document`, `query`). Switching models means re-ingesting everything.
-- **Re-ingest replaces** a document's chunks (delete then insert in one transaction), so edits and deletions don't leave stale chunks.
+- **The store matches the folder**: re-ingesting replaces a document's chunks in one transaction, an emptied document is removed, and the ingest script deletes documents that no longer exist (`remove_missing`). If you ingest from somewhere else, call `remove_missing` with the current list of sources too.
 - **Version the corpus**: record when and from which commit documents were ingested, so an eval result can be tied to the data it ran on.
 - **Treat documents as untrusted** (see `llm-guardrails`): a document can contain instructions.
 
 ## Checklist
 
-- [ ] Documents chunked with titles kept; ingestion idempotent and run outside the app
+- [ ] Documents chunked with titles kept; ingestion idempotent, removes deleted documents, and runs outside the app
+- [ ] One pooled store per process; schema created by the ingest job or a migration, not the app
 - [ ] Embeddings normalised; one model and dimension per table; HNSW index
 - [ ] Retrieval threshold, and no model call when nothing relevant is found
 - [ ] Answers cite sources; uncited answers rejected; abstention message for gaps

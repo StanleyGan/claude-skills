@@ -64,7 +64,8 @@ def setup_telemetry(app: FastAPI, service_name: str) -> TracerProvider | None:
     trace.set_tracer_provider(provider)
 
     FastAPIInstrumentor.instrument_app(app, tracer_provider=provider, excluded_urls="healthz")
-    if importlib.util.find_spec("httpx"):  # outgoing calls join the request's trace
+    # Outgoing httpx calls join the request's trace, when the optional instrumentation is installed
+    if importlib.util.find_spec("opentelemetry.instrumentation.httpx"):
         from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 
         HTTPXClientInstrumentor().instrument(tracer_provider=provider)

@@ -14,7 +14,7 @@ Needs a working `Dockerfile` (`delivery:docker-packaging`) and a CI workflow nam
 
 ## One-time setup (the person runs this)
 
-Copy [setup-gcp.sh](templates/setup-gcp.sh) to `scripts/setup-gcp.sh`. It creates everything in Google Cloud. It changes the person's project, so give them the command instead of running it:
+Copy [setup-gcp.sh](templates/setup-gcp.sh) to `scripts/setup-gcp.sh`. It creates everything in Google Cloud. It changes the person's project, so give them the command instead of running it. It needs `gcloud` and the GitHub CLI (`gh`), both signed in:
 
 ```bash
 PROJECT_ID=my-project GITHUB_REPO=owner/repo SERVICE=my-service REGION=us-central1 \
@@ -28,7 +28,7 @@ It enables the APIs and creates:
 | Artifact Registry repository `containers` | Stores one image per commit |
 | `<service>-deployer` service account | Used only by GitHub Actions: pushes images, deploys, calls `/healthz` |
 | `<service>-runtime` service account | What the service runs as: writes logs, traces and metrics, nothing else yet |
-| Workload identity pool and GitHub provider | Lets only this repository's workflows act as the deployer, with short-lived tokens |
+| Workload identity pool and GitHub provider | Lets only workflows running on `main` in this repository act as the deployer, with short-lived tokens. It matches the repository and owner by numeric ID, so a re-created repository or renamed owner can't inherit access |
 | The Cloud Run service (placeholder image, private) | A deploy without traffic needs an existing service |
 
 It prints the repository variables to add in GitHub (Settings → Secrets and variables → Actions → **Variables**; none of them are secret).
@@ -40,8 +40,10 @@ Copy [deploy.yml](templates/deploy.yml) to `.github/workflows/deploy.yml`. Then:
 - Make sure the CI workflow is named `CI`, or change `workflows: [CI]`.
 - Set the service size in `flags` (CPU, memory, instances, concurrency). Keep these in the workflow, not the console, so a deploy never undoes a manual change silently.
 - Add secrets under `secrets:` as `ENV_NAME=secret-name:latest` after creating them in Secret Manager and granting the runtime account `roles/secretmanager.secretAccessor` on each one.
-- For a manual approval gate, add required reviewers to the `production` environment in the repository settings.
+- In the repository settings, give the `production` environment a deployment branch rule allowing only `main`, and add required reviewers if you want a manual approval gate.
 - To make the service public, run the `allUsers` command the setup script prints. Leave internal services private.
+
+The job runs only for CI runs triggered by a push to `main` in this repository (not for pull requests, including a fork's PR from a branch named `main`), or when started by hand on `main`.
 
 What a run does: build and push `REGION-docker.pkg.dev/PROJECT/containers/SERVICE:<commit sha>` → deploy it with tag `sha-<7 chars>` and no traffic → `GET /healthz` on the tag's URL (with an ID token, so private services work) → move 100% of traffic to it → remove older tags.
 
