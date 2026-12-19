@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY README.md ./
 COPY src/ ./src/
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev
+    uv sync --locked --no-dev --no-editable
 
 # ---- runtime: only the venv and source ----
 FROM python:${PYTHON_VERSION}-slim
@@ -34,12 +34,17 @@ ENV PYTHONUNBUFFERED=1 \
 RUN groupadd --system --gid 1000 app && useradd --system --uid 1000 --gid app --no-create-home app
 
 WORKDIR /app
-COPY --from=builder --chown=app:app /app /app
+# Owned by root and read-only to the app user: the process can't rewrite its own code
+COPY --from=builder /app/.venv /app/.venv
 # Copy entry points that live outside src/, for example:
-# COPY --chown=app:app app.py ./
+# COPY app.py ./
 
 USER app
 EXPOSE 8080
+
+# For Docker and docker compose hosts; Cloud Run and Kubernetes use their own probes
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/healthz', timeout=2)"
 
 # Replace with the app's server; exec keeps signals reaching the process
 CMD ["sh", "-c", "exec uvicorn my_package.api:app --host 0.0.0.0 --port ${PORT}"]

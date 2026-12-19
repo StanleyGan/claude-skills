@@ -13,15 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+      # Unset vars arrive as empty strings, so each one has a fallback here.
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
       LLM_MODEL: ${{ vars.LLM_MODEL }}
-      JUDGE_PROVIDER: ${{ vars.JUDGE_PROVIDER }}
+      JUDGE_PROVIDER: ${{ vars.JUDGE_PROVIDER || 'anthropic' }}
       JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
       LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
-      LANGFUSE_HOST: ${{ vars.LANGFUSE_HOST }}
+      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com' }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

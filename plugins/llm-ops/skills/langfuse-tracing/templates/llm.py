@@ -12,9 +12,10 @@ from typing import Any
 
 from langfuse import get_client, observe
 
-PROVIDER = os.environ.get("LLM_PROVIDER", "openai")
-MODEL = os.environ.get("LLM_MODEL", "")
-MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "16000"))
+# `or` rather than a get() default: CI and some platforms pass unset variables as empty strings.
+PROVIDER = os.environ.get("LLM_PROVIDER") or "openai"
+MODEL = os.environ.get("LLM_MODEL") or ""
+MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS") or "16000")
 
 
 @cache

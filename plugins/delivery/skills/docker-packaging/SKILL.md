@@ -2,7 +2,7 @@
 name: docker-packaging
 description: Use when containerizing a Python app or reviewing its Dockerfile - multi-stage uv build, small slim image, non-root user, cached dependency layer, .dockerignore, healthcheck, runtime config through env vars, and a CI build check. Targets Cloud Run but works anywhere.
 metadata:
-  status: experimental
+  status: draft
   last-verified: "2026-12-19"
 ---
 
@@ -21,10 +21,10 @@ Check the current tags and use them: the `python:<version>-slim` base matching t
 
 ## How the template is built
 
-- **Two stages**: the `builder` stage installs dependencies with uv into `/app/.venv`; the final stage copies only the venv and source. Build tools and the uv cache never reach the runtime image.
+- **Two stages**: the `builder` stage installs dependencies and the project (non-editable) into `/app/.venv`; the final stage copies only the venv. Build tools and the uv cache never reach the runtime image.
 - **Dependencies before code**: `uv sync --no-install-project` runs after copying only `pyproject.toml` and `uv.lock`, so the slow layer is reused when only code changes.
 - **`--locked --no-dev`**: exact lockfile versions, no test or lint tools in production.
-- **Non-root user** with a fixed UID.
+- **Non-root user** with a fixed UID. Files stay owned by root, so the app can't modify its own code.
 - **`PORT` from env**: Cloud Run injects `PORT` (default 8080); the CMD honours it.
 - **No secrets in the image**: no `.env` copied, no `ARG` holding a key. Secrets arrive at runtime (Cloud Run reads them from Secret Manager).
 - **`PYTHONUNBUFFERED=1`** so logs reach the platform immediately.
@@ -41,7 +41,7 @@ Use the shell form (`sh -c`) only to expand `${PORT}`; keep `exec` so signals re
 
 ## Health check
 
-Expose a cheap `/healthz` endpoint that returns 200 without touching dependencies. Cloud Run and Kubernetes use their own probes, so the Dockerfile `HEALTHCHECK` is optional; keep it for `docker compose` and plain Docker hosts.
+Expose a cheap `/healthz` endpoint that returns 200 without touching dependencies. Cloud Run and Kubernetes use their own probes; the template's `HEALTHCHECK` calls `/healthz` for `docker compose` and plain Docker hosts. Remove it for workers with no HTTP server.
 
 ## Build check in CI
 
@@ -73,8 +73,8 @@ docker run --rm -p 8080:8080 --env-file .env my-app
 - [ ] Multi-stage build; runtime stage has no build tools or uv cache
 - [ ] Base image and uv pinned to a minor version
 - [ ] Dependency layer copied and installed before source
-- [ ] `uv sync --locked --no-dev`
-- [ ] Runs as a non-root user
+- [ ] `uv sync --locked --no-dev --no-editable`
+- [ ] Runs as a non-root user; app files owned by root
 - [ ] Listens on `$PORT`
 - [ ] `.dockerignore` excludes `.git`, `.venv`, `.env*`, tests and caches
 - [ ] No secrets in the image or build args

@@ -20,8 +20,9 @@ load_dotenv()
 
 from langfuse import get_client, observe  # noqa: E402
 
-JUDGE_PROVIDER = os.environ.get("JUDGE_PROVIDER", "anthropic")
-JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "")
+# `or` rather than a get() default: CI passes unset variables as empty strings.
+JUDGE_PROVIDER = os.environ.get("JUDGE_PROVIDER") or "anthropic"
+JUDGE_MODEL = os.environ.get("JUDGE_MODEL") or ""
 
 
 @dataclass
@@ -128,9 +129,12 @@ def judge(prompt: str) -> tuple[float | None, str]:
 def evaluate_item(item: dict) -> dict:
     question = item["question"]
     expected = item.get("expected_sources")
-    result = answer_question(question)
     scores: dict[str, float | None] = {}
     reasons: dict[str, str] = {}
+    try:
+        result = answer_question(question)
+    except Exception as exc:  # keep the run going; the failure shows up in the results
+        return {"question": question, "answer": None, "scores": {}, "reasons": {}, "error": repr(exc)}
 
     if expected is None:
         scores["abstention"], reasons["abstention"] = judge(
@@ -155,9 +159,23 @@ def evaluate_item(item: dict) -> dict:
     return {"question": question, "answer": result.answer, "scores": scores, "reasons": reasons}
 
 
+JUDGE_SCALE_METRICS = {"faithfulness", "relevancy"}  # 1 to 5; the others are 0 or 1
+
+
+def normalized(name: str, value: float) -> float:
+    """Put every metric on 0 to 1 so they can be compared."""
+    return (value - 1) / 4 if name in JUDGE_SCALE_METRICS else value
+
+
+def item_floor(row: dict) -> float:
+    """An item's weakest metric on the 0 to 1 scale, used to rank the worst items."""
+    values = [normalized(n, v) for n, v in row["scores"].items() if v is not None]
+    return min(values, default=0.0)
+
+
 def summarize(rows: list[dict]) -> dict:
     names = sorted({name for row in rows for name in row["scores"]})
-    summary = {}
+    summary: dict = {"app_errors": sum(1 for row in rows if row.get("error"))}
     for name in names:
         values = [row["scores"][name] for row in rows if row["scores"].get(name) is not None]
         failed = sum(1 for row in rows if name in row["scores"] and row["scores"][name] is None)
@@ -181,7 +199,14 @@ def main() -> None:
     summary = summarize(rows)
     print(json.dumps(summary, indent=2))
 
-    worst = sorted(rows, key=lambda r: min((v for v in r["scores"].values() if v is not None), default=0))[:5]
+    errors = [row for row in rows if row.get("error")]
+    if errors:
+        print(f"\n{len(errors)} item(s) failed in the app:")
+        for row in errors:
+            print(f"- {row['question'][:70]} -> {row['error']}")
+
+    scored = [row for row in rows if not row.get("error")]
+    worst = sorted(scored, key=item_floor)[:5]
     print("\nLowest-scoring items:")
     for row in worst:
         print(f"- {row['question'][:70]} -> {row['scores']}")

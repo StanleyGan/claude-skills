@@ -22,10 +22,11 @@ Unit tests check that code is correct; evals check that answers are good. LLM ou
    - typical questions, with `ground_truth` and `expected_sources`
    - hard ones (multi-document, ambiguous wording)
    - unanswerable ones (`expected_sources: null`) to test that the app says it doesn't know
-2. **Copy [run_eval.py](templates/run_eval.py)** to `evals/run_eval.py` and wire `answer_question()` to the app's real pipeline. It must return the answer, the retrieved context, and the source ids.
-3. **Pick the judge model** with `JUDGE_PROVIDER` and `JUDGE_MODEL`. Use a strong model, and ideally a different provider or model family than the app's, to reduce self-preference bias. Keep its settings fixed between runs. The template sends no temperature, since current Claude models and many newer OpenAI models reject it; it asks for JSON instead (structured outputs on Anthropic, JSON mode on OpenAI).
-4. **Run a baseline** (`uv run python evals/run_eval.py`) and commit the summary. Every later change is compared against it.
-5. Add a `make eval` target and the scheduled workflow.
+2. **Add the eval dependencies**: `uv add --dev python-dotenv langfuse anthropic` (add `openai` too if either the app or the judge uses it), so `uv sync --locked` in the workflow installs them.
+3. **Copy [run_eval.py](templates/run_eval.py)** to `evals/run_eval.py` and wire `answer_question()` to the app's real pipeline. It must return the answer, the retrieved context, and the source ids.
+4. **Pick the judge model** with `JUDGE_PROVIDER` and `JUDGE_MODEL`. Use a strong model, and ideally a different provider or model family than the app's, to reduce self-preference bias. Keep its settings fixed between runs. The template sends no temperature, since current Claude models and many newer OpenAI models reject it; it asks for JSON instead (structured outputs on Anthropic, JSON mode on OpenAI).
+5. **Run a baseline** (`uv run python evals/run_eval.py`) and commit the summary. Every later change is compared against it.
+6. Add a `make eval` target and the scheduled workflow.
 
 ## Metrics
 
@@ -36,7 +37,7 @@ Unit tests check that code is correct; evals check that answers are good. LLM ou
 | Answer relevancy | Does it address the question and match the ground truth? | LLM judge, 1 to 5 |
 | Abstention | For unanswerable items, did it decline? | LLM judge, pass or fail |
 
-Report each metric's mean and the list of the worst items, since averages hide the failures you need to read. Add app-specific checks (format, length, citations present) as plain code before reaching for another judge.
+Report each metric's mean and the list of the worst items, since averages hide the failures you need to read. The template ranks items by their weakest metric after rescaling judge scores to 0 to 1, and records app errors per item instead of stopping the run. Add app-specific checks (format, length, citations present) as plain code before reaching for another judge.
 
 ## Make the judge trustworthy
 

@@ -15,7 +15,7 @@ typecheck:
 	uv run mypy
 
 test:
-	uv run pytest -m "not integration"
+	uv run pytest -m "not integration" --cov=src --cov-report=term-missing
 
 ci: lint typecheck test
 

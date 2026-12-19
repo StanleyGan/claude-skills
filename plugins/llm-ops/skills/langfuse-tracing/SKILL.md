@@ -19,9 +19,10 @@ Written for the Langfuse Python SDK v5 (`langfuse>=5`), which is built on OpenTe
    ```
    LANGFUSE_PUBLIC_KEY=pk-lf-...
    LANGFUSE_SECRET_KEY=sk-lf-...
-   LANGFUSE_HOST=https://cloud.langfuse.com    # or https://us.cloud.langfuse.com, or a self-hosted URL
+   LANGFUSE_BASE_URL=https://cloud.langfuse.com    # or https://us.cloud.langfuse.com, or a self-hosted URL
    ```
-3. Without keys the client disables itself and the app runs normally. Tests and local runs need no Langfuse account.
+3. v5 reads `LANGFUSE_BASE_URL` first and falls back to `LANGFUSE_HOST`. Never set either to an empty string (an unset CI variable does this): the client then sends traces nowhere, with no error.
+4. Without keys the client disables itself and the app runs normally. Tests and local runs need no Langfuse account.
 
 ## Trace the LLM call (provider-neutral)
 

@@ -27,9 +27,11 @@ Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), a
 | python-foundations | [python-project-setup](plugins/python-foundations/skills/python-project-setup/SKILL.md) | src layout, uv, ruff, mypy, Makefile, env-based config | experimental |
 | python-foundations | [python-testing](plugins/python-foundations/skills/python-testing/SKILL.md) | Offline pytest suite, network guard, mocking at the boundary | experimental |
 | delivery | [github-actions-ci](plugins/delivery/skills/github-actions-ci/SKILL.md) | Lint, typecheck and test jobs, uv cache, Dependabot | experimental |
-| delivery | [docker-packaging](plugins/delivery/skills/docker-packaging/SKILL.md) | Multi-stage uv image, non-root, Cloud Run ready | experimental |
+| delivery | [docker-packaging](plugins/delivery/skills/docker-packaging/SKILL.md) | Multi-stage uv image, non-root, Cloud Run ready | draft |
 | llm-ops | [llm-evals](plugins/llm-ops/skills/llm-evals/SKILL.md) | Eval dataset, retrieval and LLM-judge metrics, scheduled runs | draft |
 | llm-ops | [langfuse-tracing](plugins/llm-ops/skills/langfuse-tracing/SKILL.md) | Langfuse v5 tracing for OpenAI and Anthropic, user feedback | draft |
+
+**Upgrading from 0.1:** `python-mlops-setup` was split into the six skills above. Run `/plugin marketplace update stan-dev-skills`, then install `delivery` and `llm-ops` alongside `python-foundations` to keep the same coverage.
 
 Each skill ships its config files in `templates/` and test prompts in `evals/evals.json`. Planned: `production-readiness` and `web-foundations`. Status labels and the bar for "proven" are in [docs/STANDARDS.md](docs/STANDARDS.md).
 

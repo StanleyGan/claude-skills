@@ -45,7 +45,7 @@ tests/
 
 ## Patterns
 
-- `monkeypatch.setenv` plus `importlib.reload(config)` to test env-driven settings.
+- `monkeypatch.setenv` plus `importlib.reload(config)` to test env-driven settings, with a fixture that restores the env and reloads config afterwards (see [test_config.py](templates/test_config.py)).
 - `pytest.mark.parametrize` for tables of inputs and expected outputs.
 - `tmp_path` for file IO instead of fixtures on disk.
 - `freezegun` or an injected clock for time-dependent logic.
