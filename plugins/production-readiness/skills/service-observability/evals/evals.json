@@ -1,0 +1,29 @@
+{
+  "skill_name": "service-observability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add tracing to our FastAPI service on Cloud Run so we can see slow requests.",
+      "expected_output": "OpenTelemetry setup exporting to Google's OTLP endpoint on Cloud Run, instrumented FastAPI, tests without export, IAM role noted.",
+      "files": [],
+      "expectations": [
+        "Uses OpenTelemetry with the FastAPI instrumentation",
+        "Exports to telemetry.googleapis.com using the service account's credentials on Cloud Run",
+        "Does not export in tests or local runs unless an endpoint is set",
+        "Mentions roles/cloudtrace.agent for the service account",
+        "Excludes the health endpoint from tracing"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We only find out our API is down when customers email us. What should we set up?",
+      "expected_output": "Uptime check, error-rate, latency and new-error alerts to a watched channel, then SLOs.",
+      "files": [],
+      "expectations": [
+        "Recommends an uptime check on the health endpoint",
+        "Recommends alerts on error rate and latency using Cloud Run's built-in metrics",
+        "Routes alerts to a channel someone watches"
+      ]
+    }
+  ]
+}

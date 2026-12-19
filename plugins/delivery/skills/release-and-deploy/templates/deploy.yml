@@ -1,0 +1,133 @@
+name: Deploy
+
+# Runs after CI passes on main, or by hand. Builds one image per commit, deploys it as a
+# revision with no traffic, smoke-tests that revision's own URL, then moves all traffic to it.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer commit waits instead of racing
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  # Repository variables (Settings > Secrets and variables > Actions > Variables)
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+  SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
+  REPOSITORY: ${{ vars.ARTIFACT_REPOSITORY || 'containers' }}
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production # add required reviewers to this environment for a manual gate
+    permissions:
+      contents: read
+      id-token: write # lets the job prove its identity to Google Cloud; no stored keys
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Name this release
+        id: meta
+        run: |
+          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "image=${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${SERVICE}:${sha}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${sha:0:7}" >> "$GITHUB_OUTPUT"
+
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGION }}-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy without traffic
+        uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ steps.meta.outputs.image }}
+          tag: ${{ steps.meta.outputs.tag }}
+          no_traffic: true
+          # Settings that belong to the service, kept in code instead of the console
+          flags: >-
+            --service-account=${{ vars.CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT }}
+            --cpu=1 --memory=512Mi --min-instances=0 --max-instances=10 --concurrency=80
+          env_vars: |-
+            GOOGLE_CLOUD_PROJECT=${{ env.PROJECT_ID }}
+            ENVIRONMENT=production
+          # Secret Manager secrets as env vars: NAME=secret-name:version
+          # secrets: |-
+          #   DATABASE_URL=database-url:latest
+
+      - name: Find the new revision's URL
+        id: urls
+        run: |
+          service=$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json)
+          echo "service=$(jq -r '.status.url' <<<"$service")" >> "$GITHUB_OUTPUT"
+          echo "revision=$(jq -r --arg tag "${{ steps.meta.outputs.tag }}" \
+            '.status.traffic[] | select(.tag == $tag) | .url' <<<"$service")" >> "$GITHUB_OUTPUT"
+
+      # An ID token lets the smoke test reach a private service; a public one ignores it
+      - id: invoker
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          token_format: id_token
+          id_token_audience: ${{ steps.urls.outputs.service }}
+          id_token_include_email: true
+
+      - name: Smoke test the new revision
+        env:
+          ID_TOKEN: ${{ steps.invoker.outputs.id_token }}
+          URL: ${{ steps.urls.outputs.revision }}
+        run: |
+          echo "Testing $URL"
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 10 -H "Authorization: Bearer $ID_TOKEN" "$URL/healthz"; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::New revision failed its health check; traffic was not moved"
+          exit 1
+
+      - name: Send all traffic to the new revision
+        run: |
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" \
+            --to-tags "${{ steps.meta.outputs.tag }}=100"
+          # Drop older tags so their URLs stop serving; roll back by revision name instead
+          old=$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json \
+            | jq -r --arg tag "${{ steps.meta.outputs.tag }}" '[.spec.traffic[] | .tag // empty | select(. != $tag)] | join(",")')
+          if [ -n "$old" ]; then
+            gcloud run services update-traffic "$SERVICE" --region "$REGION" --remove-tags "$old"
+          fi
+          echo "### Deployed ${{ steps.meta.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"

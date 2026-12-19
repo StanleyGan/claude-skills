@@ -1,0 +1,29 @@
+{
+  "skill_name": "security-baseline",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up security basics for this new repository before we deploy it to Cloud Run.",
+      "expected_output": "GitHub security settings to enable, a security workflow with secret, dependency and vulnerability scanning, and cloud and app defaults.",
+      "files": [],
+      "expectations": [
+        "Recommends secret scanning with push protection and Dependabot",
+        "Adds a workflow that scans for secrets and vulnerable dependencies",
+        "Uses read-only default permissions in workflows",
+        "Puts secrets in Secret Manager and uses a dedicated service account",
+        "Avoids long-lived service account keys"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit our repo's security setup.",
+      "expected_output": "A table of checklist items with status, evidence and fix, then a question about which to fix.",
+      "files": [],
+      "expectations": [
+        "Reports findings with evidence such as file and line or setting",
+        "Checks workflow permissions and pull_request_target usage",
+        "Does not change repository settings without asking"
+      ]
+    }
+  ]
+}

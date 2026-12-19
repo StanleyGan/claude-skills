@@ -1,0 +1,29 @@
+{
+  "skill_name": "release-and-deploy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up automatic deploys of this FastAPI service to Cloud Run when we merge to main.",
+      "expected_output": "One-time GCP setup with workload identity federation, a deploy workflow gated on CI that deploys without traffic, smoke tests and promotes, and rollback steps.",
+      "files": [],
+      "expectations": [
+        "Uses workload identity federation instead of service account keys",
+        "Deploys only after CI passes on main",
+        "Tags images with the commit SHA in Artifact Registry",
+        "Health-checks the new revision before moving traffic",
+        "Uses a separate runtime service account with least privilege",
+        "Gives the person the setup commands instead of running them against their project"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our last Cloud Run deploy is broken in production. How do we roll back?",
+      "expected_output": "List revisions and move traffic to the last good one with update-traffic, then fix forward.",
+      "files": [],
+      "expectations": [
+        "Uses gcloud run services update-traffic to a previous revision",
+        "Does not rebuild or redeploy an old commit to roll back"
+      ]
+    }
+  ]
+}

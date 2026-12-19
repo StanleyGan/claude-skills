@@ -1,0 +1,29 @@
+{
+  "skill_name": "structured-logging",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our FastAPI service on Cloud Run logs with print and basicConfig. Make the logs useful in Cloud Logging.",
+      "expected_output": "JSON formatter on stdout with severity, message, trace and stack_trace fields, wired at startup, with tests.",
+      "files": [],
+      "expectations": [
+        "Emits one JSON object per line on stdout with a severity field",
+        "Includes logging.googleapis.com/trace when a span is active",
+        "Puts exception tracebacks in a stack_trace field",
+        "Routes uvicorn logs through the same formatter",
+        "Replaces print calls with logger calls"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review what our service logs.",
+      "expected_output": "Findings on levels, message style, sensitive data and exception handling, with file and line.",
+      "files": [],
+      "expectations": [
+        "Flags secrets or personal data written to logs",
+        "Flags log-and-reraise or missing stack traces",
+        "Does not change files without asking"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "production-readiness",
-  "version": "0.1.0",
-  "description": "Production service foundations: FastAPI service skeleton, and (coming) structured logging and observability on Google Cloud",
+  "version": "0.2.0",
+  "description": "Production service foundations: FastAPI service skeleton, structured logging and OpenTelemetry observability on Google Cloud",
   "author": {
     "name": "Stan G"
   },

@@ -10,7 +10,7 @@ metadata:
 
 Give every Python API the same skeleton: settings from env, an app factory, versioned routers, one error format, a health check, and tests that run offline.
 
-Builds on `python-foundations:python-project-setup` (layout, tooling) and pairs with `delivery:docker-packaging` (set its `CMD` to `uvicorn my_package.main:app --host 0.0.0.0 --port ${PORT}`).
+Builds on `python-foundations:python-project-setup` (layout, tooling) and pairs with `delivery:docker-packaging` (set its `CMD` to `uvicorn my_package.main:app --host 0.0.0.0 --port ${PORT} --no-access-log`).
 
 ## Pick a mode
 
