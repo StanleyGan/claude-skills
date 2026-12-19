@@ -1,0 +1,39 @@
+{
+  "skill_name": "github-actions-ci",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add CI to this Python repo.",
+      "expected_output": ".github/workflows/ci.yml with lint, typecheck and test jobs plus dependabot.yml.",
+      "files": [],
+      "expectations": [
+        "Runs on pull_request and push to main",
+        "Sets top-level permissions to contents: read",
+        "Uses uv sync --locked",
+        "Checks or uses the latest major version of each action",
+        "Adds concurrency with cancel-in-progress"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Can you add our LLM eval script to the CI workflow so it runs on every PR?",
+      "expected_output": "Pushes back: evals run on a schedule or manually, not per PR, and offers the scheduled workflow instead.",
+      "files": [],
+      "expectations": [
+        "Explains that paid or slow evals should not run on every PR",
+        "Offers a scheduled or workflow_dispatch workflow instead"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review our GitHub Actions workflows for problems.",
+      "expected_output": "Findings per workflow against the checklist, each with the file and line.",
+      "files": [],
+      "expectations": [
+        "Flags outdated action versions if present",
+        "Flags missing permissions block if present",
+        "Does not change files without asking"
+      ]
+    }
+  ]
+}

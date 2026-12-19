@@ -1,0 +1,29 @@
+{
+  "skill_name": "docker-packaging",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dockerize this FastAPI app so I can run it on Cloud Run.",
+      "expected_output": "Multi-stage Dockerfile with uv, non-root user, PORT from env, and a .dockerignore.",
+      "files": [],
+      "expectations": [
+        "Uses a multi-stage build",
+        "Installs dependencies before copying source code",
+        "Runs as a non-root user",
+        "Listens on the PORT environment variable",
+        "Does not copy .env or bake secrets into the image"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our Docker image is 2.3 GB. Why, and how do we shrink it?",
+      "expected_output": "Diagnosis of the Dockerfile with concrete fixes, such as slim base, multi-stage and dockerignore.",
+      "files": [],
+      "expectations": [
+        "Inspects the existing Dockerfile and .dockerignore",
+        "Recommends a slim base and multi-stage build",
+        "Recommends excluding dev dependencies and build caches"
+      ]
+    }
+  ]
+}

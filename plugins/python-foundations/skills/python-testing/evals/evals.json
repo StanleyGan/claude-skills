@@ -1,0 +1,38 @@
+{
+  "skill_name": "python-testing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add tests for src/shop/pricing.py. It calls a currency API through httpx.",
+      "expected_output": "tests/test_pricing.py covering branches and edge cases, with the httpx call stubbed so tests run offline.",
+      "files": [],
+      "expectations": [
+        "Stubs or injects the HTTP client; no real network call",
+        "Covers edge cases such as empty, None or boundary values",
+        "Covers an error path from the currency API"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our test suite takes 6 minutes and sometimes fails randomly. Help.",
+      "expected_output": "An audit identifying slow and network-dependent tests, with a plan to mark integration tests and mock boundaries.",
+      "files": [],
+      "expectations": [
+        "Runs or recommends pytest --durations to find slow tests",
+        "Identifies tests that hit real services",
+        "Proposes marking integration tests and excluding them from the default run"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set up pytest for this new project.",
+      "expected_output": "tests/ with conftest.py network guard and config tests, wired into make test.",
+      "files": [],
+      "expectations": [
+        "Creates tests/conftest.py that blocks network access in unit tests",
+        "Adds config sanity tests",
+        "Default run excludes integration-marked tests"
+      ]
+    }
+  ]
+}

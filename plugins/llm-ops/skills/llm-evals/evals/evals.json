@@ -1,0 +1,29 @@
+{
+  "skill_name": "llm-evals",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up evals for our RAG chatbot. We use Anthropic models.",
+      "expected_output": "evals/dataset.json, evals/run_eval.py wired to the pipeline, a scheduled workflow, and a baseline run.",
+      "files": [],
+      "expectations": [
+        "Creates a dataset that includes unanswerable questions",
+        "Reports retrieval hit rate, faithfulness and relevancy",
+        "Judge settings are fixed and replies are parsed as JSON; no temperature is sent to Claude models",
+        "Uses a scheduled or manual workflow rather than per-PR CI",
+        "Works with Anthropic as the provider"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I changed the chunk size from 500 to 1000 tokens. Did it help?",
+      "expected_output": "Runs the eval against the baseline and compares metric means and worst items.",
+      "files": [],
+      "expectations": [
+        "Runs the same dataset and judge as the baseline",
+        "Compares per-metric results to the baseline",
+        "Shows the lowest-scoring items, not only averages"
+      ]
+    }
+  ]
+}
