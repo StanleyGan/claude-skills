@@ -33,7 +33,7 @@ Check the current tags and use them: the `python:<version>-slim` base matching t
 
 Replace the `CMD` with the app's server. Examples:
 
-- FastAPI: `uvicorn my_package.api:app --host 0.0.0.0 --port ${PORT}`
+- FastAPI: `uvicorn my_package.main:app --host 0.0.0.0 --port ${PORT}`
 - Gradio or a plain script: `python app.py` (the app must read `PORT`)
 - Job or worker: the module's CLI, and drop `EXPOSE`
 

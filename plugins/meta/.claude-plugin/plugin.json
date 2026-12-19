@@ -1,0 +1,9 @@
+{
+  "name": "meta",
+  "version": "0.1.0",
+  "description": "Keep the skills library improving from real use: capture what each project taught and turn it into skill updates",
+  "author": {
+    "name": "Stan G"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}

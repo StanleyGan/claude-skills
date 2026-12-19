@@ -57,3 +57,7 @@ Evals run with Anthropic's `skill-creator` plugin, which compares results with a
 2. Create `skills/<skill-name>/SKILL.md` with the frontmatter above and `status: draft`.
 3. Run `python scripts/validate_skills.py` and `claude plugin validate .`.
 4. Bump the plugin's `version` in its `plugin.json` so installed copies update.
+
+## Community plugins
+
+Plugins from other repositories can be listed in `.claude-plugin/marketplace.json` with a `github` or `git-subdir` source pinned to a `sha`, and a description starting `[community, trial]`. Before listing one, read its skills and hooks. Remove it if it hasn't helped in two projects (see `docs/USAGE.md`). Bump the `sha` deliberately, after reading what changed.

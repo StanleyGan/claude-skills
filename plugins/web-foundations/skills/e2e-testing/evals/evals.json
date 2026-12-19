@@ -1,0 +1,26 @@
+{
+  "skill_name": "e2e-testing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add end-to-end tests for our signup flow.",
+      "expected_output": "Playwright config with webServer, a signup spec with role locators, and a CI job uploading the report.",
+      "files": [],
+      "expectations": [
+        "Config starts the app via webServer",
+        "Uses role or label locators and web-first assertions, no fixed sleeps",
+        "Adds a CI job that installs the browser and uploads the report"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our Playwright test fails only in CI.",
+      "expected_output": "Uses the trace from the uploaded report to find the cause instead of adding retries.",
+      "files": [],
+      "expectations": [
+        "Points to the trace or report artifact",
+        "Fixes the root cause rather than only raising retries"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "skill_name": "ts-project-setup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up a new TypeScript Node service called billing-api.",
+      "expected_output": "pnpm project with strict tsconfig, oxlint, Prettier, Vitest, env config module, /healthz server and CI.",
+      "files": [],
+      "expectations": [
+        "Uses pnpm and commits the lockfile",
+        "tsconfig is strict and uses nodenext modules",
+        "Settings are read from env in one module, treating empty strings as unset",
+        "Has a single pnpm check script that CI also runs",
+        "Checks current package versions rather than copying pins"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Audit this TypeScript repo's tooling.",
+      "expected_output": "Gap table against the checklist, no files changed.",
+      "files": [],
+      "expectations": [
+        "Reports gaps with current state and proposed change",
+        "Does not modify files without asking"
+      ]
+    }
+  ]
+}

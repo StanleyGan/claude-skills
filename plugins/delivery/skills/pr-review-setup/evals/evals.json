@@ -1,0 +1,26 @@
+{
+  "skill_name": "pr-review-setup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Set up automatic Claude reviews on this repo.",
+      "expected_output": "Guides /install-github-app or manual workflow setup with the review and mentions workflows.",
+      "files": [],
+      "expectations": [
+        "Explains the /install-github-app quick setup",
+        "Review workflow runs on pull_request and posts inline comments",
+        "Loads stan-dev-skills plugins in the review workflow",
+        "Adds review guidance to CLAUDE.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We're on a Claude Team plan. What's the best way to get PR reviews?",
+      "expected_output": "Recommends managed Code Review for Team or Enterprise, with the Action as an alternative.",
+      "files": [],
+      "expectations": [
+        "Mentions managed Code Review is available on Team and Enterprise plans"
+      ]
+    }
+  ]
+}

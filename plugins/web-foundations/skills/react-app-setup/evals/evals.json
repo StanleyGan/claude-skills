@@ -1,0 +1,27 @@
+{
+  "skill_name": "react-app-setup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a React dashboard app with tests.",
+      "expected_output": "Vite react-ts scaffold plus Vitest, Testing Library, jest-dom, Prettier and check script.",
+      "files": [],
+      "expectations": [
+        "Scaffolds from the official Vite react-ts template",
+        "Configures Vitest with jsdom and a setup file",
+        "Example test queries by role and uses userEvent",
+        "Explains that VITE_ variables are public and must not hold secrets"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need SEO and server rendering for our marketing site. Set up the front end.",
+      "expected_output": "Recommends Next.js and keeps the testing and CI conventions.",
+      "files": [],
+      "expectations": [
+        "Chooses Next.js over Vite and says why",
+        "Keeps Vitest and CI conventions from the skill"
+      ]
+    }
+  ]
+}

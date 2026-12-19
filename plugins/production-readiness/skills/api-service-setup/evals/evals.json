@@ -1,0 +1,29 @@
+{
+  "skill_name": "api-service-setup",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a FastAPI service for managing invoices.",
+      "expected_output": "App factory, pydantic-settings, /v1 routers, error handlers, /healthz and offline tests.",
+      "files": [],
+      "expectations": [
+        "Uses a create_app factory",
+        "Settings via pydantic-settings with empty env values ignored",
+        "Routers mounted under a version prefix with typed models",
+        "Errors returned in one JSON shape without stack traces",
+        "Tests run offline with TestClient"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Review our FastAPI app for production readiness.",
+      "expected_output": "Findings against the checklist with file and line.",
+      "files": [],
+      "expectations": [
+        "Checks error handling and health endpoint",
+        "Checks how settings and shared clients are managed",
+        "Does not change files without asking"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "web-foundations",
+  "version": "0.1.0",
+  "description": "TypeScript and React foundations: pnpm, strict TypeScript, oxlint, Prettier, Vitest, Testing Library and Playwright",
+  "author": {
+    "name": "Stan G"
+  },
+  "repository": "https://github.com/StanleyGan/claude-skills"
+}
