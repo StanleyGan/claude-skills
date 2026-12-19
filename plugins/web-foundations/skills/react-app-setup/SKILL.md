@@ -30,7 +30,7 @@ Related: `web-foundations:ts-project-setup` (shared conventions), `web-foundatio
    - [vite.config.ts](templates/vite.config.ts): adds the Vitest `test` block (jsdom, setup file, coverage).
    - [src/test/setup.ts](templates/src/test/setup.ts): jest-dom matchers and cleanup after each test.
    - [src/App.test.tsx](templates/src/App.test.tsx): an example test using roles and `userEvent`. Adapt it to the real `App`.
-   - Merge [package-scripts.json](templates/package-scripts.json) into `package.json` scripts, and add a `packageManager` field (`pnpm@<version>`).
+   - Merge [package-scripts.json](templates/package-scripts.json) into `package.json` scripts, and add a `packageManager` field (`pnpm@<version>`) and an `engines` field pinned to the Node major you build with (`"engines": { "node": "^22.18.0" }`). The Vite starter has neither, and the CI workflow reads both.
    - Add `.prettierrc.json` and `.prettierignore` from `ts-project-setup`, plus `coverage` to `.gitignore`.
 4. Copy the CI workflow from `ts-project-setup` (it runs `pnpm lint`, `format:check`, `typecheck`, `test`, `build`).
 5. Run `pnpm format` and `pnpm check`.

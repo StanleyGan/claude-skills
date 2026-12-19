@@ -52,7 +52,7 @@ Listed in this marketplace, pinned to a commit, so one `/plugin marketplace add`
 | --- | --- | --- |
 | skill-creator | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Writing skills and running their evals |
 | frontend-design | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Deliberate UI design in front-end work |
-| superpowers | [obra/superpowers](https://github.com/obra/superpowers) | Plan-first workflow, TDD, debugging (adds a SessionStart hook) |
+| superpowers | [obra/superpowers](https://github.com/obra/superpowers) | Plan-first workflow, TDD, debugging (adds a SessionStart hook; see [the review](docs/COMMUNITY-REVIEW.md)) |
 | agent-skills | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Spec, plan, build, test, review, ship commands |
 | static-analysis | [trailofbits/skills](https://github.com/trailofbits/skills) | CodeQL and Semgrep scans |
 | insecure-defaults | [trailofbits/skills](https://github.com/trailofbits/skills) | Hardcoded credentials and unsafe defaults |

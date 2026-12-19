@@ -17,7 +17,7 @@ Set up a Node.js TypeScript project with pnpm, a strict compiler, fast linting a
 
 ## Before writing files
 
-Versions move fast here. Run `npm view <pkg> version` for `typescript`, `vitest`, `oxlint`, `prettier` and `pnpm`, and let `pnpm add -D` pick the latest. Check `node --version`: the templates need Node 22.18 or newer, which runs `.ts` files directly.
+Versions move fast here. Run `npm view <pkg> version` for `typescript`, `vitest`, `oxlint`, `prettier` and `pnpm`, and let `pnpm add -D` pick the latest. Check `node --version`: the templates need Node 22.18 or newer, which runs `.ts` files directly. Pin `engines.node` to the major you deploy: CI's setup-node picks the newest version the range allows, so an open range like `>=22.18` drifts to newer majors.
 
 ## Templates
 
@@ -25,7 +25,7 @@ Copy from this skill's `templates/` folder and replace `my-service`:
 
 | Template | Save as | What it does |
 | --- | --- | --- |
-| [package.json](templates/package.json) | `package.json` | Scripts: `dev`, `build`, `typecheck`, `lint`, `format`, `test`, `check`; `engines.node` and `packageManager` (CI reads both; update the pnpm version) |
+| [package.json](templates/package.json) | `package.json` | Scripts: `dev`, `build`, `typecheck`, `lint`, `format`, `test`, `check`; `engines.node` pinned to one major and `packageManager` (CI reads both; update the pnpm version) |
 | [tsconfig.json](templates/tsconfig.json) | `tsconfig.json` | Strict, `nodenext` modules, `.ts` imports rewritten to `.js` on build |
 | [tsconfig.build.json](templates/tsconfig.build.json) | `tsconfig.build.json` | Build config that leaves tests out of `dist/` |
 | [prettierrc.json](templates/prettierrc.json), [prettierignore](templates/prettierignore) | `.prettierrc.json`, `.prettierignore` | Formatting |
@@ -49,7 +49,7 @@ Then run `pnpm add -D typescript @types/node vitest oxlint prettier`, `pnpm form
 
 ## Checklist
 
-- [ ] pnpm lockfile committed; `engines.node` set
+- [ ] pnpm lockfile committed; `engines.node` set to the deployed major (for example `^22.18.0`), so CI and production run the same Node
 - [ ] Strict tsconfig; `pnpm typecheck` passes
 - [ ] oxlint and Prettier configured; `.gitignore` covers `node_modules` and `dist`
 - [ ] Vitest tests next to the code; config tests cover env overrides

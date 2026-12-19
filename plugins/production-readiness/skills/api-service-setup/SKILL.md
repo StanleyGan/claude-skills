@@ -23,12 +23,13 @@ Replace `my_package` with the package name.
 
 | Template | Save as | What it gives you |
 | --- | --- | --- |
-| [settings.py](templates/src/settings.py) | `src/<pkg>/settings.py` | `pydantic-settings` model; `env_ignore_empty=True` so empty CI variables fall back to defaults; cached `get_settings()` |
+| [settings.py](templates/src/settings.py) | `src/<pkg>/settings.py` | `pydantic-settings` model; `env_ignore_empty=True` so empty CI variables fall back to defaults; `CORS_ORIGINS` as a comma-separated list; cached `get_settings()` |
 | [main.py](templates/src/main.py) | `src/<pkg>/main.py` | `create_app()` factory, lifespan hook for shared clients, CORS only when origins are set, `/healthz`, routers under `/v1` |
 | [errors.py](templates/src/errors.py) | `src/<pkg>/errors.py` | `AppError` hierarchy and handlers that return `{"error": {"code", "message"}}`; unexpected errors are logged and return a generic 500 |
 | [api/items.py](templates/src/api/items.py) | `src/<pkg>/api/items.py` | Example router with typed response model; replace with real resources |
-| [tests/conftest.py](templates/tests/conftest.py) | `tests/conftest.py` | `client` fixture building a fresh app per test |
+| [tests/conftest.py](templates/tests/conftest.py) | `tests/conftest.py` | `client` fixture building a fresh app per test, inside `with` so the lifespan runs |
 | [tests/test_api.py](templates/tests/test_api.py) | `tests/test_api.py` | Health, success, error shape and validation tests |
+| [tests/test_settings.py](templates/tests/test_settings.py) | `tests/test_settings.py` | Settings parsing from env, including comma-separated `CORS_ORIGINS` |
 
 Run locally with `uv run uvicorn my_package.main:app --reload`, and `make ci` before finishing.
 

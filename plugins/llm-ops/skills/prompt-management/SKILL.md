@@ -28,11 +28,13 @@ Related: `llm-ops:langfuse-tracing` (generations get linked to the prompt versio
    ```python
    system = get_prompt("rag-system")
    user = get_prompt("rag-user")
-   reply = complete(user.compile(context=ctx, question=q), system=system.compile())
+   reply = complete(
+       user.compile(context=ctx, question=q),
+       system=system.compile(),
+       langfuse_prompt=user.client,
+   )
    ```
-4. Link the generation to the prompt version so Langfuse shows quality and cost per version:
-   - OpenAI through `langfuse.openai`: pass `langfuse_prompt=user.client` to `chat.completions.create` when `user.client` is set.
-   - Anthropic (the `@observe(as_type="generation")` wrapper): call `get_client().update_current_generation(prompt=user.client)`.
+4. Passing `langfuse_prompt=` links the generation to the prompt version, so Langfuse shows quality and cost per version. `complete()` from `llm-ops:langfuse-tracing` handles both providers: OpenAI through the `langfuse.openai` wrapper, Anthropic through `update_current_generation`. `user.client` is `None` when the repository default was used, and then nothing is linked.
 5. Add `PROMPT_LABEL` and `PROMPT_CACHE_TTL_SECONDS` to `.env.example`.
 
 ## Rules

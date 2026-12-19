@@ -45,7 +45,7 @@ Then replace the generated review workflow with [claude-review.yml](templates/cl
 
 ## Things to know
 
-- Reviews skip drafts, closed PRs, PRs judged trivial, and PRs Claude already commented on. To ask again, comment `@claude please review this PR`; the mentions workflow runs an interactive review.
+- The review runs when a PR is opened, reopened or marked ready, not on every push: the review command skips PRs Claude already commented on, so a run per push would only spend minutes. It also skips drafts, closed PRs and PRs judged trivial. To review again after changes, comment `@claude please review this PR`; the mentions workflow runs an interactive review.
 - On public repositories, GitHub withholds secrets from fork PRs, so reviews run only for branches in the same repository.
 - A review never approves or blocks a merge by itself. To require it, make the `Claude review` check required in branch protection.
 - Each run uses Actions minutes and your Claude plan's usage; add `--max-turns` to `claude_args` to cap long runs.
