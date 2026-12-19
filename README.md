@@ -1,4 +1,4 @@
-# stan-dev-skills
+# dev-essential-skills
 
 A Claude Code plugin marketplace of software engineering skills that have earned their place in real projects: project setup, delivery, LLM ops and production readiness.
 
@@ -13,14 +13,14 @@ In Claude Code, add the marketplace once:
 Then install the plugins a project needs:
 
 ```
-/plugin install python-foundations@stan-dev-skills
-/plugin install delivery@stan-dev-skills
-/plugin install llm-ops@stan-dev-skills
+/plugin install python-foundations@dev-essential-skills
+/plugin install delivery@dev-essential-skills
+/plugin install llm-ops@dev-essential-skills
 ```
 
 Other plugins: `web-foundations`, `production-readiness`, `meta`, and the community plugins below.
 
-Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), and Claude also uses them on its own when a task matches their description. Get updates with `/plugin marketplace update stan-dev-skills`.
+Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), and Claude also uses them on its own when a task matches their description. Get updates with `/plugin marketplace update dev-essential-skills`.
 
 ## Plugins
 
@@ -48,7 +48,9 @@ Skills run as `/<plugin>:<skill>` (for example `/delivery:github-actions-ci`), a
 
 Each skill ships its config files in `templates/` and test prompts in `evals/evals.json`. Status labels and the bar for "proven" are in [docs/STANDARDS.md](docs/STANDARDS.md); usage evidence goes in [docs/USAGE.md](docs/USAGE.md).
 
-**Upgrading from 0.1:** `python-mlops-setup` was split into the skills above. Run `/plugin marketplace update stan-dev-skills`, then install `delivery` and `llm-ops` alongside `python-foundations` to keep the same coverage.
+**Renamed from `stan-dev-skills`:** if you added the marketplace under its old name, run `/plugin marketplace remove stan-dev-skills`, then `/plugin marketplace add StanleyGan/claude-skills` and reinstall your plugins with `@dev-essential-skills`.
+
+**Upgrading from 0.1:** `python-mlops-setup` was split into the skills above. Run `/plugin marketplace update dev-essential-skills`, then install `delivery` and `llm-ops` alongside `python-foundations` to keep the same coverage.
 
 ### Community plugins
 

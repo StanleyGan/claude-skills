@@ -1,6 +1,6 @@
 ---
 name: pr-review-setup
-description: Use when setting up automatic Claude code review on a GitHub repository - every pull request reviewed with inline comments, @claude mentions in issues and PRs, review guidance in CLAUDE.md, and loading stan-dev-skills plugins so reviews follow your standards.
+description: Use when setting up automatic Claude code review on a GitHub repository - every pull request reviewed with inline comments, @claude mentions in issues and PRs, review guidance in CLAUDE.md, and loading dev-essential-skills plugins so reviews follow your standards.
 metadata:
   status: draft
   last-verified: "2026-12-19"
@@ -29,7 +29,7 @@ The user runs these on their machine, since they need a browser and repo admin r
 3. Keep both workflows (PR review and `@claude` mentions), and choose the subscription token as the credential (stored as the `CLAUDE_CODE_OAUTH_TOKEN` secret).
 4. Merge the pull request it opens.
 
-Then replace the generated review workflow with [claude-review.yml](templates/claude-review.yml) if you want reviews to load the stan-dev-skills plugins (step below).
+Then replace the generated review workflow with [claude-review.yml](templates/claude-review.yml) if you want reviews to load the dev-essential-skills plugins (step below).
 
 ## Manual setup
 
@@ -39,7 +39,7 @@ Then replace the generated review workflow with [claude-review.yml](templates/cl
 
 ## Make reviews follow your standards
 
-- **Load your plugins**: the review workflow installs `code-review` plus the stan-dev-skills plugins the project uses. Edit the `plugins` list to match (for example `web-foundations@stan-dev-skills` for a front end).
+- **Load your plugins**: the review workflow installs `code-review` plus the dev-essential-skills plugins the project uses. Edit the `plugins` list to match (for example `web-foundations@dev-essential-skills` for a front end).
 - **CLAUDE.md**: add a short "Review guidance" section listing what matters in this repo (for example "flag any LLM call not going through `complete()`", "every endpoint needs a typed response model") and what to ignore (generated files, formatting that CI already checks). Keep it short; it is read on every run.
 - **Severity**: ask for real bugs and risks over style; lint and format are CI's job.
 
@@ -54,6 +54,6 @@ Then replace the generated review workflow with [claude-review.yml](templates/cl
 
 - [ ] Claude GitHub App installed; token stored as a repository secret
 - [ ] Review workflow on `pull_request`; mentions workflow on comments
-- [ ] Workflow loads `code-review` and the project's stan-dev-skills plugins
+- [ ] Workflow loads `code-review` and the project's dev-essential-skills plugins
 - [ ] CLAUDE.md has a short review guidance section
 - [ ] First PR after setup shows inline review comments

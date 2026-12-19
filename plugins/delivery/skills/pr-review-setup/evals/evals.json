@@ -9,7 +9,7 @@
       "expectations": [
         "Explains the /install-github-app quick setup",
         "Review workflow runs on pull_request and posts inline comments",
-        "Loads stan-dev-skills plugins in the review workflow",
+        "Loads dev-essential-skills plugins in the review workflow",
         "Adds review guidance to CLAUDE.md"
       ]
     },

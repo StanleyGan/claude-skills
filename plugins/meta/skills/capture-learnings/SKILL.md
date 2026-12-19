@@ -1,6 +1,6 @@
 ---
 name: capture-learnings
-description: Use at the end of a project, milestone or long session to turn what happened into improvements to the stan-dev-skills library - find repeated manual steps, corrections, failures and stale versions, map each to an existing skill or a new draft, log skill usage, and propose the edits as a pull request.
+description: Use at the end of a project, milestone or long session to turn what happened into improvements to the dev-essential-skills library - find repeated manual steps, corrections, failures and stale versions, map each to an existing skill or a new draft, log skill usage, and propose the edits as a pull request.
 metadata:
   status: draft
   last-verified: "2026-12-19"
@@ -16,7 +16,7 @@ Look at what actually happened, not what was planned:
 
 - **This conversation**: corrections the user made ("no, use X"), steps you repeated by hand, errors you hit and how they were fixed, questions you had to ask that a skill could have answered.
 - **The project repository**: `git log --oneline -50`, recent CI failures (`gh run list --status failure` if available), config files that differ from the skill templates, and TODO or FIXME notes added recently.
-- **Which stan-dev-skills skills were used**: from the conversation, or by asking the user.
+- **Which dev-essential-skills skills were used**: from the conversation, or by asking the user.
 
 ## 2. Classify each finding
 
