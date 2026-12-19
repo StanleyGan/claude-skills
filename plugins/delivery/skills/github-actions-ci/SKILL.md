@@ -24,7 +24,7 @@ Action versions in the templates age. Check the latest major tag of each action 
 - **Three parallel jobs** (`lint`, `typecheck`, `test`) so failures are reported separately and the slowest job sets the wall time.
 - **`uv sync --locked`** fails if `uv.lock` is out of date with `pyproject.toml`, so CI tests exactly what was locked.
 - **`setup-uv` with `enable-cache: true`** caches downloaded packages keyed on the lockfile.
-- **`concurrency`** cancels superseded runs on a pull request branch, but never on `main`, so every merged commit gets a result.
+- **`concurrency`** groups pull request runs by branch, so a new push cancels the old run, and groups `main` runs by commit, so no merged commit loses its result (GitHub would otherwise cancel a queued run when a newer one joins its group).
 - **`permissions: contents: read`** at the top; grant more per job only where needed.
 - **Same commands as the Makefile**, so local and CI results match.
 
